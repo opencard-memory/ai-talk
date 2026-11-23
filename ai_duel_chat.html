@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI 무한 토론장</title>
+<style>
+:root{color-scheme:dark;--bg:#0b1020;--panel:#141c30;--line:#283550;--muted:#9aa9c4;--accent:#7c9cff;--green:#4ade80;--red:#fb7185}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top,#172443 0,#0b1020 55%);color:#eef3ff;font:15px/1.55 system-ui,-apple-system,Segoe UI,sans-serif}
+main{max-width:1100px;margin:36px auto;padding:0 18px}.hero{margin-bottom:22px}.hero h1{font-size:clamp(27px,4vw,40px);margin:0 0 6px}.hero p{color:var(--muted);margin:0}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}.panel{background:#141c30eF;border:1px solid var(--line);border-radius:18px;padding:20px;box-shadow:0 12px 40px #0003}.panel h2{font-size:18px;margin:0 0 16px;display:flex;align-items:center;gap:9px}.dot{width:10px;height:10px;border-radius:50%;background:#8ba6ff}.b .dot{background:#c084fc}
+label{display:block;color:#b9c6dc;font-size:13px;margin:12px 0 6px}input{width:100%;padding:11px 12px;border-radius:10px;border:1px solid #34425e;background:#0c1426;color:#f4f7ff;outline:none}input:focus{border-color:var(--accent);box-shadow:0 0 0 3px #7c9cff22}.hint{font-size:12px;color:var(--muted);margin-top:5px}
+.toolbar{display:flex;gap:10px;flex-wrap:wrap;margin:17px 0}.btn{border:0;border-radius:11px;padding:11px 20px;font-weight:700;cursor:pointer}.start{background:var(--green);color:#062412}.stop{background:var(--red);color:#310811}.clear{background:#293650;color:#e5edff}.btn:disabled{opacity:.4;cursor:not-allowed}
+.status{display:inline-flex;align-items:center;gap:8px;padding:7px 11px;border-radius:99px;background:#202c43;color:#c5d2e9;font-size:13px}.status i{width:8px;height:8px;border-radius:50%;background:#94a3b8}.status.running i{background:var(--green);box-shadow:0 0 10px var(--green)}
+.chat{margin-top:16px;min-height:330px;max-height:58vh;overflow:auto;display:flex;flex-direction:column;gap:12px;padding:16px;background:#0a1120;border:1px solid var(--line);border-radius:16px}.empty{margin:auto;text-align:center;color:#7788a7}.msg{max-width:88%;padding:12px 14px;border-radius:14px;white-space:pre-wrap;overflow-wrap:anywhere}.msg .who{font-size:12px;font-weight:800;margin-bottom:5px;opacity:.85}.one{align-self:flex-start;background:#1b2a49;border:1px solid #30466f}.two{align-self:flex-end;background:#302448;border:1px solid #513d70}.system{align-self:center;color:#9aabc7;font-size:12px;text-align:center}.error{color:#fda4af}.footer{font-size:12px;color:#8493ad;margin:12px 2px}.options{display:flex;gap:16px;flex-wrap:wrap;color:#c2cde0;font-size:13px;margin-top:10px}.options label{display:flex;gap:7px;align-items:center;margin:0}.options input{width:auto}
+@media(max-width:720px){.grid{grid-template-columns:1fr}main{margin:22px auto}.panel{padding:16px}.msg{max-width:96%}}
+</style>
+</head>
+<body>
+<main>
+  <header class="hero">
+    <h1>🤖 AI 무한 토론장</h1>
+    <p>두 AI에게 대화의 바통을 넘겨보세요. 중단 버튼을 누를 때까지 번갈아 대화합니다.</p>
+  </header>
+
+  <section class="grid">
+    <div class="panel a">
+      <h2><span class="dot"></span> AI 1 · 첫 번째 참가자</h2>
+      <label for="url1">API 엔드포인트</label>
+      <input id="url1" type="url" placeholder="https://api.openai.com/v1/chat/completions">
+      <label for="key1">API 키</label>
+      <input id="key1" type="password" placeholder="API 키 입력" autocomplete="off">
+      <label for="model1">모델명</label>
+      <input id="model1" value="gpt-4o-mini" placeholder="예: gpt-4o-mini">
+    </div>
+    <div class="panel b">
+      <h2><span class="dot"></span> AI 2 · 두 번째 참가자</h2>
+      <label for="url2">API 엔드포인트</label>
+      <input id="url2" type="url" placeholder="https://api.openai.com/v1/chat/completions">
+      <label for="key2">API 키</label>
+      <input id="key2" type="password" placeholder="API 키 입력" autocomplete="off">
+      <label for="model2">모델명</label>
+      <input id="model2" value="gpt-4o-mini" placeholder="예: gpt-4o-mini">
+    </div>
+  </section>
+
+  <div class="toolbar">
+    <button class="btn start" id="start">▶ 시작</button>
+    <button class="btn stop" id="stop" disabled>■ 중단</button>
+    <button class="btn clear" id="clear">대화 초기화</button>
+    <span class="status" id="status"><i></i><span>대기 중</span></span>
+  </div>
+  <div class="options">
+    <label><input type="checkbox" id="remember"> 이 브라우저에 설정 저장 (API 키 포함)</label>
+    <label>최대 턴 수 <input id="maxTurns" type="number" min="0" value="0" style="width:85px;padding:5px 8px"> <span>0 = 무제한</span></label>
+  </div>
+
+  <section class="chat" id="chat" aria-live="polite">
+    <div class="empty">아직 대화가 없습니다.<br>API 정보를 입력하고 시작을 눌러주세요.</div>
+  </section>
+  <p class="footer">※ 이 페이지는 브라우저에서 API를 직접 호출합니다. 제공업체가 CORS를 허용해야 하며, 키가 브라우저에 노출되므로 신뢰할 수 있는 환경에서만 사용하세요. 실제 과금은 각 API 제공업체 정책을 따릅니다.</p>
+</main>
+<script>
+(() => {
+ const $ = id => document.getElementById(id);
+ const fields = ['url1','key1','model1','url2','key2','model2'];
+ let running = false, history = [], turn = 0, controller = null;
+
+ function config(n){
+   return {url:$('url'+n).value.trim(),key:$('key'+n).value.trim(),model:$('model'+n).value.trim()};
+ }
+ function setStatus(text,active=false){
+   $('status').classList.toggle('running',active);
+   $('status').lastElementChild.textContent=text;
+ }
+ function addMessage(who,text,kind){
+   const chat=$('chat');
+   const empty=chat.querySelector('.empty'); if(empty) empty.remove();
+   const el=document.createElement('div'); el.className='msg '+kind;
+   const name=document.createElement('div'); name.className='who'; name.textContent=who;
+   const body=document.createElement('div'); body.textContent=text;
+   el.append(name,body); chat.append(el); chat.scrollTop=chat.scrollHeight;
+ }
+ function note(text,cls='system'){
+   const chat=$('chat'); const el=document.createElement('div'); el.className=cls; el.textContent=text; chat.append(el); chat.scrollTop=chat.scrollHeight;
+ }
+ function setRunning(v){
+   running=v; $('start').disabled=v; $('stop').disabled=!v;
+   fields.forEach(id=>$(id).disabled=v);
+   $('maxTurns').disabled=v;
+   setStatus(v?'대화 진행 중':'대기 중',v);
+ }
+ async function ask(n, messages){
+   const c=config(n);
+   const response=await fetch(c.url,{
+     method:'POST', signal:controller.signal,
+     headers:{'Content-Type':'application/json','Authorization':'Bearer '+c.key},
+     body:JSON.stringify({model:c.model,messages,temperature:0.7})
+   });
+   const raw=await response.text();
+   let data; try{data=JSON.parse(raw)}catch{throw new Error('응답을 JSON으로 읽을 수 없습니다: '+raw.slice(0,300))}
+   if(!response.ok) throw new Error(data.error?.message || data.message || `HTTP ${response.status}`);
+   const content=data.choices?.[0]?.message?.content;
+   if(typeof content==='string') return content;
+   if(Array.isArray(content)) return content.map(x=>x.text||'').join('');
+   throw new Error('응답에서 assistant 메시지를 찾지 못했습니다. 엔드포인트와 모델 호환성을 확인하세요.');
+ }
+ async function start(){
+   if(running)return;
+   const a=config(1),b=config(2);
+   for(const [label,c] of [['AI 1',a],['AI 2',b]]){
+     if(!c.url||!c.key||!c.model){alert(label+'의 엔드포인트, API 키, 모델명을 모두 입력해주세요.');return;}
+   }
+   if(!/^https?:\/\//i.test(a.url)||!/^https?:\/\//i.test(b.url)){alert('엔드포인트는 http:// 또는 https:// 주소여야 합니다.');return;}
+   if($('remember').checked){
+     try{localStorage.setItem('ai-duel-settings',JSON.stringify({...Object.fromEntries(fields.map(id=>[id,$(id).value]))}));}
+     catch(e){note('설정을 브라우저에 저장하지 못했습니다.','system error');}
+   }
+   history=[];turn=0;$('chat').innerHTML='';controller=new AbortController();setRunning(true);
+   note('AI 1에게 첫 인사 전송: “안녕하세요”');
+   let next=1, prompt='안녕하세요';
+   try{
+     while(running){
+       const n=next, other=n===1?2:1;
+       setStatus(`AI ${n} 응답 대기 중`,true);
+       const msgs=[...history,{role:'user',content:prompt}];
+       const answer=await ask(n,msgs);
+       if(!running)break;
+       history.push({role:'user',content:prompt},{role:'assistant',content:answer});
+       addMessage('AI '+n,answer,n===1?'one':'two');
+       turn++;
+       const max=Number($('maxTurns').value)||0;
+       if(max>0 && turn>=max){note(`최대 턴 수(${max})에 도달했습니다.`);break;}
+       prompt=answer;
+       next=other;
+     }
+   }catch(err){
+     if(err.name==='AbortError') note('요청이 중단되었습니다.');
+     else note('오류: '+err.message,'system error');
+   }finally{
+     setRunning(false);controller=null;
+   }
+ }
+ $('start').addEventListener('click',start);
+ $('stop').addEventListener('click',()=>{if(!running)return;running=false;if(controller)controller.abort();setStatus('중단 요청 중');});
+ $('clear').addEventListener('click',()=>{
+   if(running){alert('먼저 대화를 중단해주세요.');return;}
+   history=[];turn=0;$('chat').innerHTML='<div class="empty">대화가 초기화되었습니다.<br>설정을 확인하고 다시 시작해보세요.</div>';
+ });
+ try{
+   const saved=JSON.parse(localStorage.getItem('ai-duel-settings')||'null');
+   if(saved){fields.forEach(id=>{if(saved[id])$(id).value=saved[id]});$('remember').checked=true;}
+ }catch(e){}
+})();
+</script>
+</body>
+</html>

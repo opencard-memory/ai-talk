@@ -15,23 +15,8 @@ label{display:block;color:#b9c6dc;font-size:13px;margin:12px 0 6px}input{width:1
 .chat{margin-top:16px;min-height:330px;max-height:58vh;overflow:auto;display:flex;flex-direction:column;gap:12px;padding:16px;background:#0a1120;border:1px solid var(--line);border-radius:16px}.empty{margin:auto;text-align:center;color:#7788a7}.msg{max-width:88%;padding:12px 14px;border-radius:14px;white-space:pre-wrap;overflow-wrap:anywhere}.msg .who{font-size:12px;font-weight:800;margin-bottom:5px;opacity:.85}.one{align-self:flex-start;background:#1b2a49;border:1px solid #30466f}.two{align-self:flex-end;background:#302448;border:1px solid #513d70}.system{align-self:center;color:#9aabc7;font-size:12px;text-align:center}.error{color:#fda4af}.footer{font-size:12px;color:#8493ad;margin:12px 2px}.options{display:flex;gap:16px;flex-wrap:wrap;color:#c2cde0;font-size:13px;margin-top:10px}.options label{display:flex;gap:7px;align-items:center;margin:0}.options input{width:auto}
 @media(max-width:720px){.grid{grid-template-columns:1fr}main{margin:22px auto}.panel{padding:16px}.msg{max-width:96%}input{font-size:16px}.options input[type=checkbox]{width:18px;height:18px;flex:none}.options label{font-size:13.5px;min-height:32px}#maxTurns{min-height:40px;width:96px!important;padding:8px}.btn{padding:12px 16px;min-height:44px}.footer a{padding:9px 2px;display:inline-block}}
 </style>
-<style id="oc-maint-style">
-/* OpenCard 서비스 점검 공지 (2026-12-24~25) - 2026-12-25 18:00 KST 지나면 자동 숨김 */
-#oc-maint-notice{position:relative;z-index:55;box-sizing:border-box;flex:none;display:flex;align-items:flex-start;gap:10px;width:100%;max-width:100%;margin:0;padding:10px 14px;background:#FFF3D1;color:#5A3E00;border-bottom:1px solid #E4C377;font-family:inherit;font-size:13.5px;line-height:1.5;text-align:left;letter-spacing:0;text-transform:none;white-space:normal}
-#oc-maint-notice *{box-sizing:border-box}
-#oc-maint-notice .oc-mn-ic{flex:none;display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;margin-top:1px;border-radius:50%;background:#5A3E00;color:#FFF3D1;font-size:12px;font-weight:800;line-height:1;font-family:system-ui,-apple-system,sans-serif}
-#oc-maint-notice .oc-mn-tx{flex:1 1 auto;min-width:0;overflow-wrap:anywhere;word-break:break-word}
-#oc-maint-notice .oc-mn-x{flex:none;appearance:none;-webkit-appearance:none;border:0;background:transparent;color:inherit;font:inherit;font-size:20px;font-weight:400;line-height:1;width:32px;height:32px;margin:-5px -6px -5px 0;padding:0;cursor:pointer;border-radius:8px;display:inline-flex;align-items:center;justify-content:center;opacity:.75}
-#oc-maint-notice .oc-mn-x:hover,#oc-maint-notice .oc-mn-x:focus-visible{opacity:1;background:rgba(90,62,0,.12)}
-#oc-maint-notice .oc-mn-en{display:none}
-html[lang="en"] #oc-maint-notice .oc-mn-ko{display:none}
-html[lang="en"] #oc-maint-notice .oc-mn-en{display:inline}
-</style>
 </head>
 <body>
-<!-- OpenCard 서비스 점검 공지 (2026-12-24~25, 2026-12-25 18:00 KST 자동 숨김) -->
-<div id="oc-maint-notice" role="status" aria-live="polite"><span class="oc-mn-ic" aria-hidden="true">!</span><span class="oc-mn-tx">12/24(목) 밤 ~ 12/25(금) 낮까지 DB, 클라우드, OAuth 등 서비스 점검이 예정되어 있어 서비스가 일시 중단되거나 불안정할 수 있습니다.</span><button type="button" class="oc-mn-x" aria-label="점검 안내 닫기" title="닫기">&times;</button></div>
-<script>(function(){try{var el=document.getElementById('oc-maint-notice');if(!el)return;var END=Date.parse('2026-12-25T09:00:00Z'),START=Date.parse('2026-12-22T00:00:00Z'),KEY='oc-maint-20261224-closed',root=document.documentElement;function off(){if(el.parentNode)el.parentNode.removeChild(el);root.classList.remove('oc-mn-on');root.style.removeProperty('--oc-mn-h');}function now(){return Date.now();}var closed=false;try{closed=sessionStorage.getItem(KEY)==='1';}catch(e){}if(now()<START||now()>=END||closed){off();return;}function size(){var h=Math.round(el.getBoundingClientRect().height);root.style.setProperty('--oc-mn-h',h+'px');root.classList.add('oc-mn-on');}size();window.addEventListener('resize',size);if(window.ResizeObserver){try{new ResizeObserver(size).observe(el);}catch(e){}}var x=el.querySelector('.oc-mn-x');if(x)x.addEventListener('click',function(){try{sessionStorage.setItem(KEY,'1');}catch(e){}off();});var left=END-now();if(left>0&&left<2147483000)setTimeout(off,left);}catch(e){}})();</script>
 
 <main>
   <header class="hero">
